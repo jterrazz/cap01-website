@@ -1,19 +1,13 @@
-# cap01 website manual
+# Documentation map
 
-The implementation and operating contracts of the public cap01 site, cut by what
-the reader came to do. `README.md` at the root says what the site is;
-`CLAUDE.md` routes an agent into this map.
+Every page about the cap01 website, by what you came to do.
 
-## Guides
+## Do something
 
-| Page                         | For                                                                      |
-| ---------------------------- | ------------------------------------------------------------------------ |
-| [Develop](guides/develop.md) | The loop, the gate, the declaration every tool follows, the dev server   |
-| [Test](guides/test.md)       | The two vitest projects, which test to write, what a review still covers |
-| [Deploy](guides/deploy.md)   | The static build, the application address, hosting                       |
+- [Develop](guides/develop.md): run the page, change it, and pass the check.
+- [Test](guides/test.md): what the two suites prove, and what you must look at yourself.
+- [Deploy](guides/deploy.md): build the page and set the address of the product.
 
-## Concepts
+## Understand
 
-| Page                                     | For                                                        |
-| ---------------------------------------- | ---------------------------------------------------------- |
-| [Architecture](concepts/architecture.md) | The static page, its parts and the destination-link policy |
+- [Architecture](concepts/architecture.md): four files, and the one decision they make.
