@@ -1,44 +1,69 @@
-# Develop
+# Change the page and see it
 
-Use npm with Node 24 and the committed lockfile.
+Run the page on your machine, edit it, and pass the check. It takes a few minutes.
 
-## The loop
+## Do it
 
-| Command        | Purpose                                                                                                      |
-| -------------- | ------------------------------------------------------------------------------------------------------------ |
-| `make install` | Install the locked dependencies                                                                              |
-| `npm run dev`  | Serve the development landing page at `http://localhost:4321`                                                |
-| `make fix`     | Repair what a fixer may, across the whole tree                                                               |
-| `make build`   | Write the static site into `dist/`                                                                           |
-| `make test`    | Build, then `typescript test`: the module tests and the website spec, nothing on a tree already proven green |
-| `make check`   | The gate: quality checks, the whole suite, the mutation verdict                                              |
+1. **Install.** You need Node 24.
 
-In development the page links to the separately running web product at
-`http://localhost:4320`. Under an AI agent, `npm run dev` and `npm run start`
-start a background server and return: `npx astro dev stop` and
-`npx astro preview stop` end it, and `status` finds one.
+    ```sh
+    make install
+    npx playwright install chromium
+    ```
 
-`npx playwright install chromium` once, before the website spec runs.
+    The second line gets the browser the tests use. You need it once.
 
-## The declaration
+2. **Start the page.**
 
-Two toolchain packages carry the conventions. `studio.config.ts` declares the
-site (kind `website`, platform `astro`) and lists the `test()` preset of
-`@jterrazz/test`; it states no exception. Every other tool file is derived from
-it: `oxlint.config.ts`, `oxfmt.config.ts`, `vitest.config.ts` and
-`tsconfig.json` are the one-liners `make fix` writes, and `check` refuses any of
-them saying more. A setting the site needs goes into `studio.config.ts` with
-its reason, never into a tool file.
+    ```sh
+    npm run dev
+    ```
 
-`typescript check` runs `astro sync`, `astro check` over the templates and the
-`.astro` formatter itself, so this repository declares no formatter and no knip
-setting of its own. oxfmt owns every other source and configuration format.
+    It is at `http://localhost:4321` and reloads as you save. Its button leads to the product at
+    `http://localhost:4320`, if you run that too.
 
-## Where a change starts
+3. **Edit.**
 
-Start content changes in the page, document changes in the layout and visual
-changes in the stylesheet. Keep the system font and calm neutral palette.
-The main title uses 24px; hierarchy comes from alignment, spacing and contrast.
+    | To change                                      | Open                     |
+    | ---------------------------------------------- | ------------------------ |
+    | The words                                      | `src/pages/index.astro`  |
+    | The title or description a search engine shows | `src/layouts/site.astro` |
+    | The look                                       | `src/styles/site.css`    |
 
-Build output is `dist/`. Disposable caches live in `.artifacts/`; Astro also
-owns its generated `.astro/` type declarations. Neither is committed.
+    Keep the system font, the calm neutral colours and the main title at 24px. Alignment, space and
+    contrast show what matters here, not size.
+
+4. **Check it.**
+
+    ```sh
+    make fix
+    make check
+    ```
+
+    `make fix` repairs what a machine can. `make check` runs the quality rules, every test, and then
+    breaks the code on purpose to see whether a test notices.
+
+Changed the words? The test holds the whole text of the page and now fails. That is expected:
+[Test](test.md#when-you-change-the-words) says what to do.
+
+## One file configures every tool
+
+`studio.config.ts` says this is a `website` built with `astro`, tested with `@jterrazz/test`. The
+settings of the other tools follow from it. `oxlint.config.ts`, `oxfmt.config.ts`,
+`vitest.config.ts` and `tsconfig.json` are one-line files that `make fix` writes, and the check
+refuses an edit to them. An exception goes in `studio.config.ts`, with its reason. There is none
+today.
+
+A build goes to `dist/`, and temporary files to `.artifacts/` and `.astro/`. None is committed.
+
+## If it goes wrong
+
+| You see                                             | It means                                                  | Do this                                                       |
+| --------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------- |
+| The command returns at once and the page still runs | An AI agent started it, so Astro put it in the background | `npx astro dev stop`, or `npx astro preview stop` for a build |
+| You do not know whether one is running              |                                                           | `npx astro dev status`                                        |
+
+## Next
+
+- [Test](test.md) explains what a passing check proves.
+- [Architecture](../concepts/architecture.md) explains the button.

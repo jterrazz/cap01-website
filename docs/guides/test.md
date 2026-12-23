@@ -1,52 +1,59 @@
-# Test
+# Know what the tests prove
 
-What proves a change here: the two vitest projects, which test to write, and
-what a review still covers. How to write a spec is `@jterrazz/test`'s manual;
-this page is what this site adds to it.
+Two small suites cover the text of the page and the rule behind its button. The layout is up to you.
 
-## The two projects
+## Run them
 
-The projects are read off the tree; `studio.config.ts` states nothing about
-them.
+```sh
+make test
+```
 
-| Project   | Collects                     | Runs                                                                      |
-| --------- | ---------------------------- | ------------------------------------------------------------------------- |
-| `unit`    | `src/**/__tests__/*.test.ts` | Node, no DOM: a module test, in the `__tests__/` of its module's folder   |
-| `website` | `specs/website/**/*.spec.ts` | The production build served by `astro preview`, read by headless Chromium |
+It builds the site first, because the browser test reads `dist/` and never builds it.
 
-`make test` builds first: the website spec reads `dist/`, it never builds it.
-The spec starts the preview itself, bound to `127.0.0.1` on a free port and
-kept in the foreground; the agent detach is
-[Develop's](develop.md#the-loop).
+| Suite     | Finds                        | Proves                                                                   |
+| --------- | ---------------------------- | ------------------------------------------------------------------------ |
+| `website` | `specs/website/**/*.spec.ts` | The built page, opened in Chromium: its text, its head, a silent console |
+| `unit`    | `src/**/__tests__/*.test.ts` | One module, in Node: the addresses the button accepts or refuses         |
 
-## Which test to write
+The browser test starts its own preview on a free port, so it can run beside yours.
 
-The default is a website spec: the page met through its address, in a real
-browser, against the production build. `specs/website/landing/home.spec.ts`
-holds the page's whole outline, its head and its console. The outline is the
-contract of the unconfigured build (the "Public preview coming later" status
-and no link to an application, local or not), so the Makefile pins
-`PUBLIC_APP_URL` empty for the build `make test` makes.
+## When you change the words
 
-A module test is kept only for a pure algorithm whose edge cases no page reaches
-cheaply. There is one:
+`specs/website/landing/home.spec.ts` holds the whole outline of the page: each heading, link and
+paragraph. Edit a sentence on the page and the test shows the difference. Read it, then change the
+expected text to match.
 
-| Module test | Why it is kept                                                                                        |
-| ----------- | ----------------------------------------------------------------------------------------------------- |
-| `app-link`  | Every refused destination (a script URL, localhost, credentials, plain HTTP) is a build no gate makes |
+The outline is that of a build with no product address, so it ends on "Public preview coming later".
+`make test` empties `PUBLIC_APP_URL` for that reason: a value left in your terminal would change the
+page.
 
-`make check` ends on the mutation verdict, which measures the module tests: the
-website spec runs in Chromium, which the mutation run leaves out.
+## Which test to add
 
-## What a review still covers
+**Test the page, in a browser, by default.** That is what a visitor gets.
 
-Layout is not asserted: review desktop and narrow-screen wrapping, keyboard
-focus and anchor navigation in the running preview when changing the
-stylesheet.
+**Test a module alone only when a page cannot show the case.** There is one, `app-link`. It refuses a
+script address, `localhost`, credentials and plain HTTP, and proving that with pages would take one
+build for each.
 
-The link branch of `index.astro` is unproven in both states that render it
-(development and a configured production build): whether the anchor renders, its
-`href` and its label. Only the address policy is proven, by the `app-link`
-module test. Check the production state by hand with
-`PUBLIC_APP_URL=https://cap01.example make build`, then `npm run start`; the development
-state with `npm run dev`.
+`make check` then changes the code in small ways and checks that a module test notices. It does not
+measure the browser test.
+
+## What you check yourself
+
+**The layout**, after a change to the styles: a narrow and a wide screen, the focus ring as you press
+Tab, and the links of the menu.
+
+**The button.** The rule is tested, but no test draws the button itself. To see it as a visitor would:
+
+```sh
+PUBLIC_APP_URL=https://cap01.example make build
+npm run start
+```
+
+At `http://localhost:4321`, the end of the page shows "Explore the web app". `npm run dev` shows the
+development one.
+
+## Next
+
+- [Architecture](../concepts/architecture.md) lists what the button's rule accepts.
+- [Deploy](deploy.md) builds the page for real.
