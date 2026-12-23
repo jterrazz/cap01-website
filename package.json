@@ -17,8 +17,9 @@
     },
     "devDependencies": {
         "@astrojs/check": "0.9.12",
-        "@jterrazz/test": "^19.0.1",
-        "@jterrazz/typescript": "^12.5.0",
+        "@jterrazz/documentation": "^1.0.0",
+        "@jterrazz/test": "^19.3.0",
+        "@jterrazz/typescript": "^13.0.0",
         "@types/node": "24.19.1",
         "playwright": "1.63.0",
         "vitest": "5.0.5"
