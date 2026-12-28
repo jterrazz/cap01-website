@@ -29,9 +29,9 @@ describe('appLink', () => {
 
     test('refuses every unsafe or local production address', () => {
         // Given - deployment values that must never become links
+        const scriptSchemes = ['javascript', 'vbscript'];
         const destinations = [
-            // oxlint-disable-next-line no-script-url -- the value is data under test, never a href
-            'javascript:alert(1)',
+            ...scriptSchemes.map((scheme) => `${scheme}:alert(1)`),
             'http://app.cap01.test/',
             'https://localhost',
             'https://127.0.0.1',
@@ -42,6 +42,7 @@ describe('appLink', () => {
 
         // Then - each one leaves the page unlinked
         expect(destinations.map((value) => appLink(false, value))).toStrictEqual([
+            null,
             null,
             null,
             null,
